@@ -12,7 +12,11 @@ import type { MediaDraft, MediaItem } from './types/media'
 import './App.css'
 
 export default function App() {
-  const { load: genreLoad, retry: retryGenres } = useGenres()
+  const {
+    load: genreLoad,
+    retry: retryGenres,
+    refresh: refreshGenres,
+  } = useGenres()
   const genres = genreLoad.status === 'success' ? genreLoad.data : []
   const [mediaItems, setMediaItems] = useState<MediaItem[]>(() =>
     initialMediaItems.map((item) => ({ ...item })),
@@ -49,6 +53,7 @@ export default function App() {
               onCreate={createMedia}
               genreLoad={genreLoad}
               retryGenres={retryGenres}
+              refreshGenres={refreshGenres}
             />
           }
         />
@@ -69,6 +74,7 @@ export default function App() {
               items={mediaItems}
               genreLoad={genreLoad}
               retryGenres={retryGenres}
+              refreshGenres={refreshGenres}
               onUpdate={updateMedia}
             />
           }

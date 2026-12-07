@@ -13,6 +13,7 @@ type MediaFormProps = {
   initialValues: MediaDraft
   genreLoad: GenresLoad
   retryGenres: () => void
+  refreshGenres: () => void
   onSave: (draft: MediaDraft) => void
   onCancel: () => void
 }
@@ -21,6 +22,7 @@ export function MediaForm({
   initialValues,
   genreLoad,
   retryGenres,
+  refreshGenres,
   onSave,
   onCancel,
 }: MediaFormProps) {
@@ -239,6 +241,15 @@ export function MediaForm({
             Сохранённый жанр отсутствует в справочнике. Выберите доступный вариант.
           </p>
         )}
+      {genreLoad.status === 'success' && genres.length > 0 && (
+        <button
+          className="secondary-button"
+          type="button"
+          onClick={refreshGenres}
+        >
+          Обновить справочник
+        </button>
+      )}
       <label className="checkbox-field" htmlFor="media-favorite">
         <input
           id="media-favorite"

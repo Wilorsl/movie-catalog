@@ -5,3 +5,4 @@ dist/
 !.env.example
 *.local
 course-app-check/
+supabase/.temp/

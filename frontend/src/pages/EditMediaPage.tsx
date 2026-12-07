@@ -7,6 +7,7 @@ type EditMediaPageProps = {
   items: MediaItem[]
   genreLoad: GenresLoad
   retryGenres: () => void
+  refreshGenres: () => void
   onUpdate: (id: string, draft: MediaDraft) => void
 }
 
@@ -14,6 +15,7 @@ export function EditMediaPage({
   items,
   genreLoad,
   retryGenres,
+  refreshGenres,
   onUpdate,
 }: EditMediaPageProps) {
   const { id } = useParams()
@@ -53,6 +55,7 @@ export function EditMediaPage({
         initialValues={initialValues}
         genreLoad={genreLoad}
         retryGenres={retryGenres}
+        refreshGenres={refreshGenres}
         onSave={(draft) => {
           onUpdate(item.id, draft)
           navigate(`/movies/${item.id}`)

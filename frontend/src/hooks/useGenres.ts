@@ -45,5 +45,5 @@ export function useGenres() {
     setAttempt((current) => current + 1)
   }
 
-  return { load, retry }
+  return { load, retry, refresh: retry }
 }

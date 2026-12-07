@@ -7,6 +7,7 @@ type NewMediaPageProps = {
   onCreate: (draft: MediaDraft) => string
   genreLoad: GenresLoad
   retryGenres: () => void
+  refreshGenres: () => void
 }
 
 const emptyMedia: MediaDraft = {
@@ -24,6 +25,7 @@ export function NewMediaPage({
   onCreate,
   genreLoad,
   retryGenres,
+  refreshGenres,
 }: NewMediaPageProps) {
   const navigate = useNavigate()
 
@@ -40,6 +42,7 @@ export function NewMediaPage({
         initialValues={emptyMedia}
         genreLoad={genreLoad}
         retryGenres={retryGenres}
+        refreshGenres={refreshGenres}
         onSave={handleSave}
         onCancel={() => navigate('/movies')}
       />
