@@ -4,7 +4,7 @@ import type { GenresLoad } from '../hooks/useGenres'
 import type { MediaDraft } from '../types/media'
 
 type NewMediaPageProps = {
-  onCreate: (draft: MediaDraft) => string
+  onCreate: (draft: MediaDraft) => Promise<string>
   genreLoad: GenresLoad
   retryGenres: () => void
   refreshGenres: () => void
@@ -29,8 +29,8 @@ export function NewMediaPage({
 }: NewMediaPageProps) {
   const navigate = useNavigate()
 
-  function handleSave(draft: MediaDraft) {
-    const id = onCreate(draft)
+  async function handleSave(draft: MediaDraft) {
+    const id = await onCreate(draft)
     navigate(`/movies/${id}`)
   }
 

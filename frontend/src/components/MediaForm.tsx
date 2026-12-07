@@ -14,7 +14,7 @@ type MediaFormProps = {
   genreLoad: GenresLoad
   retryGenres: () => void
   refreshGenres: () => void
-  onSave: (draft: MediaDraft) => void
+  onSave: (draft: MediaDraft) => void | Promise<void>
   onCancel: () => void
 }
 
@@ -32,11 +32,12 @@ export function MediaForm({
     releaseYear: String(initialValues.releaseYear),
   }))
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
   const genres = genreLoad.status === 'success' ? genreLoad.data : []
   const selectedGenreExists = genres.some((genre) => genre.id === draft.genre)
   const canSave = genreLoad.status === 'success' && selectedGenreExists
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!canSave) {
@@ -70,13 +71,27 @@ export function MediaForm({
       setError('Укажите корректный год выпуска.')
       return
     }
-    if (rating !== null && (!Number.isFinite(rating) || rating < 1 || rating > 10)) {
+    if (
+      rating !== null &&
+      (!Number.isInteger(rating) || rating < 1 || rating > 10)
+    ) {
       setError('Оценка должна быть от 1 до 10 или оставаться пустой.')
       return
     }
 
     setError('')
-    onSave({ ...draft, title, description, genre, releaseYear, rating })
+    setSaving(true)
+    try {
+      await onSave({ ...draft, title, description, genre, releaseYear, rating })
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : 'Не удалось сохранить запись.',
+      )
+    } finally {
+      setSaving(false)
+    }
   }
 
   function handleKindChange(value: string) {
@@ -270,8 +285,12 @@ export function MediaForm({
         </p>
       )}
       <div className="form-actions">
-        <button className="button-link" type="submit" disabled={!canSave}>
-          Сохранить
+        <button
+          className="button-link"
+          type="submit"
+          disabled={!canSave || saving}
+        >
+          {saving ? 'Сохранение…' : 'Сохранить'}
         </button>
         <button className="secondary-button" type="button" onClick={onCancel}>
           Отмена

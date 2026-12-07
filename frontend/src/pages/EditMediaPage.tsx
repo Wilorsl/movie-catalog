@@ -8,7 +8,7 @@ type EditMediaPageProps = {
   genreLoad: GenresLoad
   retryGenres: () => void
   refreshGenres: () => void
-  onUpdate: (id: string, draft: MediaDraft) => void
+  onUpdate: (id: string, draft: MediaDraft) => Promise<void>
 }
 
 export function EditMediaPage({
@@ -56,8 +56,8 @@ export function EditMediaPage({
         genreLoad={genreLoad}
         retryGenres={retryGenres}
         refreshGenres={refreshGenres}
-        onSave={(draft) => {
-          onUpdate(item.id, draft)
+        onSave={async (draft) => {
+          await onUpdate(item.id, draft)
           navigate(`/movies/${item.id}`)
         }}
         onCancel={() => navigate(`/movies/${item.id}`)}
