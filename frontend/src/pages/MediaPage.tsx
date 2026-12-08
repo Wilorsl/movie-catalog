@@ -11,9 +11,15 @@ type MediaPageProps = {
 }
 
 export function MediaPage({ items, genres }: MediaPageProps) {
+  const [searchTerm, setSearchTerm] = useState('')
   const [status, setStatus] = useState<WatchStatus | 'all'>('all')
+  const [genreId, setGenreId] = useState('all')
+  const normalizedSearch = searchTerm.trim().toLocaleLowerCase()
   const visibleItems = items.filter(
-    (item) => status === 'all' || item.status === status,
+    (item) =>
+      item.title.toLocaleLowerCase().includes(normalizedSearch) &&
+      (status === 'all' || item.status === status) &&
+      (genreId === 'all' || item.genre === genreId),
   )
 
   function handleStatusChange(value: string) {
@@ -41,22 +47,54 @@ export function MediaPage({ items, genres }: MediaPageProps) {
       </div>
 
       <div className="media-filter">
-        <label htmlFor="status-filter">Статус просмотра</label>
-        <select
-          id="status-filter"
-          value={status}
-          onChange={(event) => handleStatusChange(event.target.value)}
-        >
-          <option value="all">Все записи</option>
-          <option value="planned">{watchStatusLabels.planned}</option>
-          <option value="watching">{watchStatusLabels.watching}</option>
-          <option value="watched">{watchStatusLabels.watched}</option>
-        </select>
+        <div className="media-filter__field">
+          <label htmlFor="title-search">Поиск по названию</label>
+          <input
+            id="title-search"
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+          />
+        </div>
+        <div className="media-filter__field">
+          <label htmlFor="status-filter">Статус просмотра</label>
+          <select
+            id="status-filter"
+            value={status}
+            onChange={(event) => handleStatusChange(event.target.value)}
+          >
+            <option value="all">Все статусы</option>
+            <option value="planned">{watchStatusLabels.planned}</option>
+            <option value="watching">{watchStatusLabels.watching}</option>
+            <option value="watched">{watchStatusLabels.watched}</option>
+          </select>
+        </div>
+        <div className="media-filter__field">
+          <label htmlFor="genre-filter">Жанр</label>
+          <select
+            id="genre-filter"
+            value={genreId}
+            onChange={(event) => setGenreId(event.target.value)}
+          >
+            <option value="all">Все жанры</option>
+            {genres.map((genre) => (
+              <option key={genre.id} value={genre.id}>
+                {genre.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <button
           className="secondary-button"
           type="button"
-          onClick={() => setStatus('all')}
-          disabled={status === 'all'}
+          onClick={() => {
+            setSearchTerm('')
+            setStatus('all')
+            setGenreId('all')
+          }}
+          disabled={
+            searchTerm.trim() === '' && status === 'all' && genreId === 'all'
+          }
         >
           Сбросить фильтр
         </button>
@@ -69,7 +107,7 @@ export function MediaPage({ items, genres }: MediaPageProps) {
         <p className="empty-state">В каталоге пока нет фильмов и сериалов.</p>
       ) : visibleItems.length === 0 ? (
         <p className="empty-state">
-          Нет записей с выбранным статусом.
+          По выбранным условиям ничего не найдено.
         </p>
       ) : (
         <div className="media-list">

@@ -249,6 +249,12 @@ h1 {
   margin: 0 0 22px;
 }
 
+.media-filter__field {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
 .media-filter label,
 .form-field label {
   color: #554b46;
@@ -257,6 +263,7 @@ h1 {
 }
 
 .media-filter select,
+.media-filter input,
 .form-field input,
 .form-field textarea,
 .form-field select {
@@ -271,6 +278,11 @@ h1 {
 
 .media-filter select {
   min-width: 180px;
+}
+
+.media-filter input {
+  width: 260px;
+  max-width: 100%;
 }
 
 .media-form {
