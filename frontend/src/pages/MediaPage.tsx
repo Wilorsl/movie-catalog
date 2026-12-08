@@ -1,9 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { MediaCard } from '../components/MediaCard'
+import { checkApiHealth, getMediaSummary, type MediaSummary } from '../services/api'
 import type { Genre } from '../types/genre'
 import type { MediaItem, WatchStatus } from '../types/media'
 import { watchStatusLabels } from '../utils/mediaLabels'
+
+type SummaryState =
+  | { status: 'loading' }
+  | { status: 'success'; summary: MediaSummary }
+  | { status: 'error'; message: string }
+
+type ApiAvailability = 'checking' | 'available' | 'unavailable'
 
 type MediaPageProps = {
   items: MediaItem[]
@@ -11,6 +19,12 @@ type MediaPageProps = {
 }
 
 export function MediaPage({ items, genres }: MediaPageProps) {
+  const [summaryState, setSummaryState] = useState<SummaryState>({
+    status: 'loading',
+  })
+  const [apiAvailability, setApiAvailability] =
+    useState<ApiAvailability>('checking')
+  const [retryCount, setRetryCount] = useState(0)
   const [searchTerm, setSearchTerm] = useState('')
   const [status, setStatus] = useState<WatchStatus | 'all'>('all')
   const [genreId, setGenreId] = useState('all')
@@ -21,6 +35,36 @@ export function MediaPage({ items, genres }: MediaPageProps) {
       (status === 'all' || item.status === status) &&
       (genreId === 'all' || item.genre === genreId),
   )
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setSummaryState({ status: 'loading' })
+    setApiAvailability('checking')
+
+    async function loadSummary() {
+      let healthChecked = false
+      try {
+        await checkApiHealth(controller.signal)
+        healthChecked = true
+        setApiAvailability('available')
+        const summary = await getMediaSummary(items, controller.signal)
+        setSummaryState({ status: 'success', summary })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (!healthChecked) {
+          setApiAvailability('unavailable')
+        }
+        setSummaryState({
+          status: 'error',
+          message:
+            error instanceof Error ? error.message : 'Не удалось загрузить сводку.',
+        })
+      }
+    }
+
+    void loadSummary()
+    return () => controller.abort()
+  }, [items, retryCount])
 
   function handleStatusChange(value: string) {
     if (
@@ -45,6 +89,47 @@ export function MediaPage({ items, genres }: MediaPageProps) {
           Добавить запись
         </Link>
       </div>
+
+      <section className="summary-panel" aria-labelledby="summary-title">
+        <div className="summary-panel__heading">
+          <div>
+            <h2 id="summary-title">Сводка коллекции</h2>
+            <p>Данные рассчитывает отдельный backend API.</p>
+          </div>
+          <span
+            className={`api-status${apiAvailability === 'unavailable' ? ' api-status--error' : ''}`}
+            role="status"
+          >
+            {apiAvailability === 'checking'
+              ? 'Проверяем API'
+              : apiAvailability === 'available'
+                ? 'API доступен'
+                : 'API недоступен'}
+          </span>
+        </div>
+        {summaryState.status === 'loading' ? (
+          <p role="status">Загружаем сводку…</p>
+        ) : summaryState.status === 'error' ? (
+          <div>
+            <p className="form-error" role="alert">{summaryState.message}</p>
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={() => setRetryCount((count) => count + 1)}
+            >
+              Повторить запрос
+            </button>
+          </div>
+        ) : (
+          <dl className="summary-grid">
+            <div><dt>Всего записей</dt><dd>{summaryState.summary.total}</dd></div>
+            <div><dt>Фильмы / сериалы</dt><dd>{summaryState.summary.movies} / {summaryState.summary.series}</dd></div>
+            <div><dt>Просмотрено</dt><dd>{summaryState.summary.status.watched}</dd></div>
+            <div><dt>Избранное</dt><dd>{summaryState.summary.favorites}</dd></div>
+            <div><dt>Средняя оценка</dt><dd>{summaryState.summary.averageRating ?? '—'}</dd></div>
+          </dl>
+        )}
+      </section>
 
       <div className="media-filter">
         <div className="media-filter__field">

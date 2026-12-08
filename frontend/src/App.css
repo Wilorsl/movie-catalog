@@ -147,6 +147,73 @@ h1 {
   gap: 16px;
 }
 
+.summary-panel {
+  margin: 0 0 28px;
+  padding: 20px;
+  border: 1px solid #ebe4df;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.summary-panel__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.summary-panel__heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.summary-panel__heading p {
+  margin: 6px 0 0;
+  color: #716763;
+  font-size: 0.9rem;
+}
+
+.api-status {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e8f3eb;
+  color: #28613c;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.api-status--error {
+  background: #fae9e8;
+  color: #9e1923;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.summary-grid div {
+  padding: 12px;
+  border-radius: 9px;
+  background: #f8f6f4;
+}
+
+.summary-grid dt {
+  color: #716763;
+  font-size: 0.82rem;
+}
+
+.summary-grid dd {
+  margin: 5px 0 0;
+  color: #302725;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
 .media-card {
   min-width: 0;
   padding: 22px;
