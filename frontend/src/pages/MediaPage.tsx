@@ -47,7 +47,7 @@ export function MediaPage({ items, genres }: MediaPageProps) {
         await checkApiHealth(controller.signal)
         healthChecked = true
         setApiAvailability('available')
-        const summary = await getMediaSummary(items, controller.signal)
+        const summary = await getMediaSummary(controller.signal)
         setSummaryState({ status: 'success', summary })
       } catch (error) {
         if (controller.signal.aborted) return

@@ -1,4 +1,5 @@
-import type { MediaItem } from '../types/media'
+import { getSupabaseClient } from '../lib/supabase'
+import type { MediaDraft, MediaItem } from '../types/media'
 
 export type MediaSummary = {
   total: number
@@ -66,6 +67,44 @@ async function readError(response: Response): Promise<string> {
   return `API вернул ошибку ${response.status}.`
 }
 
+async function getAuthorizationHeaders(): Promise<Record<string, string>> {
+  const { data, error } = await getSupabaseClient().auth.getSession()
+  if (error) {
+    throw new Error(`Не удалось получить сессию пользователя: ${error.message}`)
+  }
+  if (!data.session) {
+    throw new Error('Войдите в аккаунт, чтобы обратиться к API.')
+  }
+
+  return { Authorization: `Bearer ${data.session.access_token}` }
+}
+
+function isMediaItem(value: unknown): value is MediaItem {
+  if (typeof value !== 'object' || value === null) return false
+  return (
+    'id' in value &&
+    typeof value.id === 'string' &&
+    'title' in value &&
+    typeof value.title === 'string' &&
+    'description' in value &&
+    typeof value.description === 'string' &&
+    'kind' in value &&
+    (value.kind === 'movie' || value.kind === 'series') &&
+    'genre' in value &&
+    typeof value.genre === 'string' &&
+    'releaseYear' in value &&
+    typeof value.releaseYear === 'number' &&
+    'status' in value &&
+    (value.status === 'planned' ||
+      value.status === 'watching' ||
+      value.status === 'watched') &&
+    'rating' in value &&
+    (value.rating === null || typeof value.rating === 'number') &&
+    'isFavorite' in value &&
+    typeof value.isFavorite === 'boolean'
+  )
+}
+
 export async function checkApiHealth(signal: AbortSignal): Promise<void> {
   let response: Response
   try {
@@ -90,27 +129,45 @@ export async function checkApiHealth(signal: AbortSignal): Promise<void> {
   }
 }
 
-export async function getMediaSummary(
-  items: MediaItem[],
-  signal: AbortSignal,
-): Promise<MediaSummary> {
+export async function createMediaEntry(draft: MediaDraft): Promise<MediaItem> {
+  let response: Response
+  try {
+    response = await fetch(`${apiUrl}/api/media`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await getAuthorizationHeaders()),
+      },
+      body: JSON.stringify(draft),
+    })
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') throw error
+    if (error instanceof Error) throw error
+    throw new Error('Не удалось связаться с backend API.')
+  }
+
+  if (!response.ok) {
+    throw new Error(await readError(response))
+  }
+
+  const body: unknown = await response.json()
+  if (!isMediaItem(body)) {
+    throw new Error('Backend API вернул созданную запись в неожиданном формате.')
+  }
+
+  return body
+}
+
+export async function getMediaSummary(signal: AbortSignal): Promise<MediaSummary> {
   let response: Response
   try {
     response = await fetch(`${apiUrl}/api/summary`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        items: items.map(({ kind, status, rating, isFavorite }) => ({
-          kind,
-          status,
-          rating,
-          isFavorite,
-        })),
-      }),
+      headers: await getAuthorizationHeaders(),
       signal,
     })
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') throw error
+    if (error instanceof Error) throw error
     throw new Error('Не удалось связаться с backend API.')
   }
 

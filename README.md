@@ -32,13 +32,16 @@ cd frontend
 npm run dev
 ```
 
-Backend по умолчанию слушает `http://localhost:3001`, frontend — `http://localhost:5173`. При необходимости frontend URL можно задать переменной `VITE_API_URL`, а разрешённый origin и порт backend — переменными `CLIENT_ORIGIN` и `PORT`.
+Backend по умолчанию слушает `http://localhost:3001`, frontend — `http://localhost:5173`. Для разработки backend разрешает оба Vite origin: `http://localhost:5173` и `http://127.0.0.1:5173`. При необходимости URL API задаётся `VITE_API_URL`, разрешённые origin backend — `CLIENT_ORIGIN` (несколько значений через запятую), а порт — `PORT`.
 
-### API лабораторной 8
+### API лабораторной 9
 - `GET /api/health` проверяет доступность backend.
-- `POST /api/summary` принимает JSON вида `{"items":[{"kind":"movie","status":"watched","rating":8,"isFavorite":true}]}` и рассчитывает количество фильмов/сериалов, статусы, избранное и среднюю оценку. Оценка допускает целое число от 1 до 10 либо `null`; список ограничен 1000 записями. Некорректный JSON или поля возвращают понятное сообщение в `error`.
+- `POST /api/media` принимает авторизованную запись из React, сервер проверяет access token в Supabase Auth и создаёт запись в Supabase от имени подтверждённого пользователя.
+- `GET /api/summary` читает записи текущего пользователя из Supabase и возвращает личную сводку. Оба endpoint требуют `Authorization: Bearer <access_token>`; RLS разделяет данные пользователей.
 
-Каталог передаёт backend актуальные данные пользователя, полученные из Supabase. Поэтому сводка обновляется после загрузки и каждого изменения записей; backend не хранит дополнительную копию пользовательских данных.
+В `backend/.env` задайте `SUPABASE_URL` и `SUPABASE_PUBLISHABLE_KEY` (только publishable key, не service role). Файл создаётся из `backend/.env.example`; команды запуска backend автоматически загружают его. Создание записи и личная сводка идут по пути React → Node → Supabase. Остальные операции каталога используют Supabase напрямую с RLS.
+
+Подробная схема API, проверки 401/400 и сценарий разделения двух пользователей приведены в [docs/api.md](docs/api.md).
 
 ## Проверка сборки
 Остановите dev через Ctrl+C. Выполните в `frontend`:

@@ -73,22 +73,6 @@ export async function getMediaEntries(
   return data.map(parseMediaEntry)
 }
 
-export async function createMediaEntry(
-  ownerId: string,
-  draft: MediaDraft,
-): Promise<MediaItem> {
-  const { data, error } = await getSupabaseClient()
-    .from('media_entries')
-    .insert(toDatabaseRow(ownerId, draft))
-    .select(columns)
-    .single()
-
-  if (error) {
-    throw new Error(`Не удалось сохранить запись: ${error.message}`)
-  }
-  return parseMediaEntry(data)
-}
-
 export async function updateMediaEntry(
   ownerId: string,
   id: string,

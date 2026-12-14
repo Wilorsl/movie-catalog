@@ -5,6 +5,9 @@ export type SummaryItem = {
   isFavorite: boolean
 }
 
+export type MediaKind = SummaryItem['kind']
+export type WatchStatus = SummaryItem['status']
+
 export type MediaSummary = {
   total: number
   movies: number
@@ -13,73 +16,6 @@ export type MediaSummary = {
   favorites: number
   ratedCount: number
   averageRating: number | null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-export function parseSummaryRequest(
-  body: unknown,
-): { items: SummaryItem[] } | { error: string } {
-  if (
-    !isRecord(body) ||
-    !('items' in body) ||
-    !Array.isArray(body.items)
-  ) {
-    return { error: 'Ожидается объект с массивом items.' }
-  }
-
-  if (body.items.length > 1000) {
-    return { error: 'В массиве items должно быть не больше 1000 записей.' }
-  }
-
-  const items: SummaryItem[] = []
-  for (const [index, item] of body.items.entries()) {
-    if (!isRecord(item)) {
-      return { error: `Запись items[${index}] должна быть объектом.` }
-    }
-
-    if (item.kind !== 'movie' && item.kind !== 'series') {
-      return {
-        error: `Запись items[${index}]: kind должен быть "movie" или "series".`,
-      }
-    }
-    if (
-      item.status !== 'planned' &&
-      item.status !== 'watching' &&
-      item.status !== 'watched'
-    ) {
-      return {
-        error: `Запись items[${index}]: указан неизвестный статус просмотра.`,
-      }
-    }
-    if (
-      item.rating !== null &&
-      (typeof item.rating !== 'number' ||
-        !Number.isInteger(item.rating) ||
-        item.rating < 1 ||
-        item.rating > 10)
-    ) {
-      return {
-        error: `Запись items[${index}]: оценка должна быть целым числом от 1 до 10 или null.`,
-      }
-    }
-    if (typeof item.isFavorite !== 'boolean') {
-      return {
-        error: `Запись items[${index}]: isFavorite должен быть логическим значением.`,
-      }
-    }
-
-    items.push({
-      kind: item.kind,
-      status: item.status,
-      rating: item.rating,
-      isFavorite: item.isFavorite,
-    })
-  }
-
-  return { items }
 }
 
 export function calculateSummary(items: SummaryItem[]): MediaSummary {

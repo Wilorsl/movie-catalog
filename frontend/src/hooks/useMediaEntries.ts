@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
+import { createMediaEntry } from '../services/api'
 import {
-  createMediaEntry,
   deleteMediaEntry,
   getMediaEntries,
   updateMediaEntry,
@@ -67,7 +67,7 @@ export function useMediaEntries(ownerId: string): MediaLoad {
   }
 
   async function create(draft: MediaDraft): Promise<string> {
-    const entry = await createMediaEntry(ownerId, draft)
+    const entry = await createMediaEntry(draft)
     setItems((current) => [entry, ...current])
     return entry.id
   }
