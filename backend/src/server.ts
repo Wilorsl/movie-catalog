@@ -7,6 +7,8 @@ import express, {
   type RequestHandler,
   type Response,
 } from 'express'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseCreateMediaEntry, type CreateMediaEntry } from './media.js'
 import { calculateSummary, type SummaryItem } from './summary.js'
 
@@ -39,6 +41,9 @@ declare global {
 
 app.use(cors({ origin: clientOrigins }))
 app.use(express.json({ limit: '100kb' }))
+
+const frontendDist = fileURLToPath(new URL('../../frontend/dist', import.meta.url))
+app.use(express.static(frontendDist))
 
 app.get('/api/health', (_request: Request, response: Response) => {
   response.json({ status: 'ok', service: 'movie-catalog-api' })
@@ -220,6 +225,14 @@ app.post('/api/summary', (_request: Request, response: Response) => {
 
 app.get('/api/media', (_request: Request, response: Response) => {
   response.status(405).json({ error: 'Используйте POST /api/media для создания записи.' })
+})
+
+app.use((request: Request, response: Response, next: NextFunction) => {
+  if (request.method === 'GET' && !request.path.startsWith('/api/')) {
+    response.sendFile(path.join(frontendDist, 'index.html'))
+    return
+  }
+  next()
 })
 
 app.use('/api', (_request: Request, response: Response) => {

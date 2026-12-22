@@ -100,3 +100,9 @@
 Контракт и локальный сценарий проверки приведены в [docs/api.md](api.md). Перед сдачей проверить создание из интерфейса и соответствующую строку в Supabase, личную сводку, `401` без токена, `400` для невалидного тела и отсутствие записей пользователя A в сводке пользователя B. Для запуска нужны локальные `backend/.env` и `frontend/.env.local`; реальные токены/ключи в Git не добавлять.
 
 Проверки сборки: `cd backend && npm run build`, `cd frontend && npm run build`.
+
+Коммит: 8cfde18 (HEAD -> main, origin/main, origin/HEAD) Lab 9: connect authenticated API to Supabase
+
+## ЛР 10 — production-публикация
+
+Подготовить production-сборки frontend и Node API, публичные HTTPS-адреса, переменные окружения, CORS для браузерного origin и SPA fallback для прямого открытия внутренних маршрутов. Подробная инструкция находится в [docs/deployment.md](deployment.md).
